@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121212" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mise & Par" />
+  <title>Mise & Par — Kitchen Batch & Inventory</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            charcoal: {
+              950: '#0D0D0D',
+              900: '#121212',
+              800: '#1E1E1E',
+              750: '#242424',
+              700: '#2A2A2A',
+              600: '#383838',
+            },
+            terracotta: {
+              400: '#E27D56',
+              500: '#D96B43',
+              600: '#C85A32',
+              700: '#A64623',
+            },
+            ember: {
+              400: '#FF9463',
+              500: '#FF7A3D',
+              600: '#E86325',
+            },
+            cream: {
+              100: '#F5F3F0',
+              300: '#D6D1CA',
+              500: '#A39E98',
+              700: '#6E6A65',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Inline Dynamic PWA Manifest & Custom Terracotta SVG App Icon -->
+  <script>
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#121212"/>
+        <rect x="24" y="24" width="464" height="464" rx="92" fill="#1E1E1E" stroke="#C85A32" stroke-width="14"/>
+        <path d="M144 168h224l-24 196a32 32 0 0 1-32 28H200a32 32 0 0 1-32-28l-24-196z" fill="#C85A32"/>
+        <path d="M128 168h256" stroke="#FF7A3D" stroke-width="22" stroke-linecap="round"/>
+        <path d="M212 124h88" stroke="#FF7A3D" stroke-width="20" stroke-linecap="round"/>
+        <line x1="208" y1="224" x2="264" y2="224" stroke="#F5F3F0" stroke-width="16" stroke-linecap="round"/>
+        <line x1="208" y1="274" x2="244" y2="274" stroke="#F5F3F0" stroke-width="16" stroke-linecap="round"/>
+        <line x1="208" y1="324" x2="264" y2="324" stroke="#F5F3F0" stroke-width="16" stroke-linecap="round"/>
+      </svg>`;
+      const encodedIcon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const linkIcon = document.createElement('link');
+      linkIcon.rel = 'icon';
+      linkIcon.type = 'image/svg+xml';
+      linkIcon.href = encodedIcon;
+      document.head.appendChild(linkIcon);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = encodedIcon;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'Mise & Par — Kitchen Ops',
+        short_name: 'Mise & Par',
+        description: 'Batch Recipe Scaler (Metric to Imperial) & Kitchen Inventory Order Tracker',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#121212',
+        theme_color: '#121212',
+        orientation: 'portrait',
+        icons: [
+          {
+            src: encodedIcon,
+            sizes: '192x192 512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = manifestUrl;
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <style>
+    /* Clean mobile touch handling & subtle custom scrollbars */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #121212;
+      color: #F5F3F0;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-charcoal-900 text-cream-100 font-sans antialiased min-h-screen flex flex-col selection:bg-terracotta-600 selection:text-white">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-charcoal-900/95 backdrop-blur-md border-b border-charcoal-700 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracotta-500 to-ember-500 flex items-center justify-center shadow-md shadow-terracotta-700/30 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-cream-100 leading-tight">Mise &amp; Par</h1>
+          <p id="header-subtitle" class="text-[11px] font-medium text-cream-500">Batch Recipe Scaler</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-backup-modal" type="button" class="px-2.5 py-1.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 active:scale-95 border border-charcoal-700 text-xs font-medium text-cream-300 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-ember-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Data</span>
+        </button>
+
+        <button id="btn-install-guide" type="button" class="px-2.5 py-1.5 rounded-xl bg-terracotta-600/20 hover:bg-terracotta-600/30 active:scale-95 border border-terracotta-600/40 text-xs font-semibold text-ember-400 flex items-center gap-1 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+          </svg>
+          <span>App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28">
+
+    <!-- =========================================================
+         VIEW 1: BATCH RECIPE SCALER
+         ========================================================= -->
+    <section id="view-scaler" class="space-y-4">
+
+      <!-- Recipe Selector Bar -->
+      <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <label for="recipe-select" class="text-xs font-semibold uppercase tracking-wider text-cream-500">Active Prep Recipe</label>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-new-recipe" type="button" class="px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 active:scale-95 text-xs font-semibold text-white flex items-center gap-1 transition">
+              <span>+ New</span>
+            </button>
+            <button id="btn-delete-recipe" type="button" class="px-2 py-1 rounded-lg bg-charcoal-700 hover:bg-red-900/50 active:scale-95 text-xs font-medium text-cream-500 hover:text-red-300 transition" title="Delete Recipe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <select id="recipe-select" class="w-full appearance-none bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 pr-10 text-sm font-semibold text-cream-100 transition"></select>
+          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-cream-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yield Scaling Controls Card -->
+      <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-cream-500">Batch Yield Scaling</span>
+          <span id="scale-factor-badge" class="px-2.5 py-0.5 rounded-full bg-terracotta-600/25 border border-terracotta-500/40 text-xs font-bold text-ember-400">
+            1.00× Batch
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Base Yield -->
+          <div class="bg-charcoal-900/70 border border-charcoal-700 rounded-xl p-2.5">
+            <label class="block text-[11px] font-medium text-cream-500 mb-1">Base Recipe Yield</label>
+            <div class="flex items-center gap-1.5">
+              <input id="base-yield-amt" type="number" step="any" min="0.01" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-sm font-bold text-cream-100" />
+              <select id="base-yield-unit" class="bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-lg px-2 py-1.5 text-xs font-semibold text-cream-300">
+                <option value="qt">qt</option>
+                <option value="gal">gal</option>
+                <option value="L">L</option>
+                <option value="lb">lb</option>
+                <option value="kg">kg</option>
+                <option value="portions">portions</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Target Yield -->
+          <div class="bg-charcoal-900/70 border border-terracotta-600/50 rounded-xl p-2.5">
+            <label class="block text-[11px] font-semibold text-ember-400 mb-1">Target Prep Yield</label>
+            <div class="flex items-center gap-1.5">
+              <input id="target-yield-amt" type="number" step="any" min="0.01" class="w-full bg-charcoal-700 border border-terracotta-600/60 focus:border-ember-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-sm font-bold text-white" />
+              <select id="target-yield-unit" class="bg-charcoal-700 border border-terracotta-600/60 focus:border-ember-500 focus:outline-none rounded-lg px-2 py-1.5 text-xs font-semibold text-cream-100">
+                <option value="qt">qt</option>
+                <option value="gal">gal</option>
+                <option value="L">L</option>
+                <option value="lb">lb</option>
+                <option value="kg">kg</option>
+                <option value="portions">portions</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Multiplier Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <span class="text-[11px] font-medium text-cream-500 mr-1 shrink-0">Quick:</span>
+          <button type="button" data-mult="0.5" class="mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0">0.5×</button>
+          <button type="button" data-mult="1" class="mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0">1×</button>
+          <button type="button" data-mult="2" class="mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0">2×</button>
+          <button type="button" data-mult="3" class="mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0">3×</button>
+          <button type="button" data-mult="5" class="mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0">5×</button>
+        </div>
+      </div>
+
+      <!-- Scaled Ingredients List & Prep Checklist -->
+      <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-4 shadow-lg space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-cream-100">Scaled Imperial Line Sheet</h2>
+            <p class="text-[11px] text-cream-500">Snapped to ¼, ½ &amp; whole kitchen increments • Tap to check off</p>
+          </div>
+          <button id="btn-copy-recipe" type="button" class="px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-charcoal-600 active:scale-95 border border-charcoal-600 text-xs font-semibold text-cream-100 flex items-center gap-1.5 transition shrink-0">
+            <svg class="w-3.5 h-3.5 text-ember-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <!-- Ingredients Container -->
+        <div id="scaled-ingredients-list" class="divide-y divide-charcoal-700/80"></div>
+
+        <!-- Add Ingredient Form -->
+        <form id="add-ingredient-form" class="pt-3 border-t border-charcoal-700 space-y-2.5">
+          <p class="text-xs font-semibold text-cream-300">+ Add Ingredient to Recipe</p>
+          <div class="grid grid-cols-12 gap-2">
+            <input id="ing-name" type="text" required placeholder="Ingredient (e.g., Garlic, Kosher Salt)" class="col-span-12 sm:col-span-5 bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-cream-100 placeholder-cream-500" />
+            <input id="ing-amount" type="number" step="any" min="0.001" required placeholder="Amt" class="col-span-4 sm:col-span-2 bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-2.5 py-2 text-xs font-semibold text-cream-100 placeholder-cream-500" />
+            <select id="ing-unit" class="col-span-4 sm:col-span-2 bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-2 py-2 text-xs font-semibold text-cream-100">
+              <option value="g">g</option>
+              <option value="kg">kg</option>
+              <option value="ml">ml</option>
+              <option value="L">L</option>
+              <option value="oz">oz</option>
+              <option value="lb">lb</option>
+              <option value="cup">cup</option>
+              <option value="tbsp">tbsp</option>
+              <option value="tsp">tsp</option>
+            </select>
+            <select id="ing-density" class="col-span-4 sm:col-span-3 bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-2 py-2 text-xs text-cream-300" title="Ingredient Density Type">
+              <option value="liquid">Liquid / Water</option>
+              <option value="sauce">Sauce / Puree</option>
+              <option value="flour">Flour / Powder</option>
+              <option value="sugar">Sugar / Granulated</option>
+              <option value="fat">Butter / Fat (lb)</option>
+              <option value="spice">Spices / Herbs</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 hover:from-terracotta-500 hover:to-ember-400 active:scale-[0.99] text-xs font-bold text-white shadow-md shadow-terracotta-700/20 transition">
+            Add Ingredient
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: KITCHEN INVENTORY & ORDER TRACKER
+         ========================================================= -->
+    <section id="view-inventory" class="hidden space-y-4">
+
+      <!-- Summary Stats & View Filter Toggle -->
+      <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-3.5 shadow-lg space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div>
+              <span class="block text-[11px] font-medium text-cream-500">Items Below Par</span>
+              <span id="inv-below-par-count" class="text-lg font-extrabold text-ember-400">0 items</span>
+            </div>
+            <div class="h-7 w-px bg-charcoal-700"></div>
+            <div>
+              <span class="block text-[11px] font-medium text-cream-500">Total Tracked</span>
+              <span id="inv-total-count" class="text-lg font-bold text-cream-100">0</span>
+            </div>
+          </div>
+
+          <button id="btn-add-inv-item" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 hover:from-terracotta-500 hover:to-ember-400 active:scale-95 text-xs font-bold text-white shadow-md shadow-terracotta-700/25 flex items-center gap-1 transition">
+            <span>+ Add Item</span>
+          </button>
+        </div>
+
+        <!-- Search Bar + Segmented View Toggle -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-cream-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="inv-search" type="text" placeholder="Search inventory..." class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl pl-9 pr-3 py-2 text-xs text-cream-100 placeholder-cream-500" />
+          </div>
+
+          <div class="grid grid-cols-2 bg-charcoal-900 p-1 rounded-xl border border-charcoal-700 shrink-0">
+            <button id="toggle-all-items" type="button" class="px-3 py-1.5 rounded-lg bg-terracotta-600 text-xs font-semibold text-white transition">
+              All Items
+            </button>
+            <button id="toggle-needs-order" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cream-500 hover:text-cream-100 transition">
+              Needs Order
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="inv-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Action Bar: Export Order & Reset Counts -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-export-order" type="button" class="py-2.5 px-3 rounded-xl bg-charcoal-800 hover:bg-charcoal-750 active:scale-[0.99] border border-terracotta-600/50 text-xs font-bold text-ember-400 flex items-center justify-center gap-1.5 shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
+          <span>Export Order List</span>
+        </button>
+
+        <button id="btn-reset-counts" type="button" class="py-2.5 px-3 rounded-xl bg-charcoal-800 hover:bg-charcoal-750 active:scale-[0.99] border border-charcoal-700 text-xs font-semibold text-cream-300 flex items-center justify-center gap-1.5 shadow transition">
+          <svg class="w-4 h-4 text-cream-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Reset Counts</span>
+        </button>
+      </div>
+
+      <!-- Inventory Items List -->
+      <div id="inventory-list" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-charcoal-900/95 backdrop-blur-md border-t border-charcoal-700 px-4 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-2 gap-2">
+      <button id="nav-scaler" type="button" class="flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl bg-terracotta-600/20 border border-terracotta-500/40 text-ember-400 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z" />
+        </svg>
+        <span class="text-xs font-bold">Batch Scaler</span>
+      </button>
+
+      <button id="nav-inventory" type="button" class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl border border-transparent text-cream-500 hover:text-cream-300 transition">
+        <span id="nav-order-badge" class="hidden absolute top-1.5 right-7 w-2 h-2 rounded-full bg-ember-500"></span>
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+        </svg>
+        <span class="text-xs font-bold">Inventory</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODALS (New Recipe, Inventory Item, Order Export, Install Guide, Backup)
+       ========================================================= -->
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+
+    <!-- Modal: New Recipe -->
+    <div id="modal-new-recipe" class="hidden w-full max-w-md bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-cream-100">Create New Prep Recipe</h3>
+        <button type="button" class="close-modal text-cream-500 hover:text-cream-100 p-1">✕</button>
+      </div>
+      <form id="form-new-recipe" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-cream-300 mb-1">Recipe Name</label>
+          <input id="new-recipe-name" type="text" required placeholder="e.g., House Ranch Dressing" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-cream-100" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Base Yield Amount</label>
+            <input id="new-recipe-yield" type="number" step="any" min="0.1" value="4" required class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-cream-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Yield Unit</label>
+            <select id="new-recipe-unit" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3 py-2.5 text-sm font-semibold text-cream-100">
+              <option value="qt">quarts (qt)</option>
+              <option value="gal">gallons (gal)</option>
+              <option value="L">liters (L)</option>
+              <option value="lb">pounds (lb)</option>
+              <option value="kg">kilograms (kg)</option>
+              <option value="portions">portions</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" class="close-modal flex-1 py-2.5 rounded-xl bg-charcoal-700 text-xs font-semibold text-cream-300">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 text-xs font-bold text-white">Create Recipe</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Add / Edit Inventory Item -->
+    <div id="modal-inv-item" class="hidden w-full max-w-md bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-inv-title" class="text-base font-bold text-cream-100">Add Inventory Item</h3>
+        <button type="button" class="close-modal text-cream-500 hover:text-cream-100 p-1">✕</button>
+      </div>
+      <form id="form-inv-item" class="space-y-3">
+        <input id="edit-inv-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-cream-300 mb-1">Item Name</label>
+          <input id="inv-item-name" type="text" required placeholder="e.g., Chicken Breast, Boneless" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-cream-100" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Category</label>
+            <input id="inv-item-category" list="category-suggestions" required placeholder="Proteins" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3 py-2.5 text-sm text-cream-100" />
+            <datalist id="category-suggestions">
+              <option value="Produce"></option>
+              <option value="Proteins"></option>
+              <option value="Dairy"></option>
+              <option value="Dry Goods"></option>
+              <option value="Spices/Oils"></option>
+              <option value="Packaging"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Order Unit</label>
+            <input id="inv-item-unit" list="unit-suggestions" required placeholder="cs, lbs, gal..." class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3 py-2.5 text-sm text-cream-100" />
+            <datalist id="unit-suggestions">
+              <option value="cs"></option>
+              <option value="lbs"></option>
+              <option value="gal"></option>
+              <option value="ea"></option>
+              <option value="bags"></option>
+              <option value="jars"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Par Level (Target)</label>
+            <input id="inv-item-par" type="number" step="any" min="0" required value="5" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-cream-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300 mb-1">Current Count</label>
+            <input id="inv-item-current" type="number" step="any" min="0" required value="2" class="w-full bg-charcoal-700 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-cream-100" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="btn-delete-inv-item" type="button" class="hidden px-3 py-2.5 rounded-xl bg-red-950/60 border border-red-800/50 text-xs font-semibold text-red-300">Delete</button>
+          <div class="flex gap-2 flex-1 justify-end">
+            <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-charcoal-700 text-xs font-semibold text-cream-300">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 text-xs font-bold text-white">Save Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Export Order Summary -->
+    <div id="modal-export-order" class="hidden w-full max-w-md bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-cream-100">Vendor Order Summary</h3>
+          <p class="text-xs text-cream-500">Ready to paste into text, email, or vendor portal</p>
+        </div>
+        <button type="button" class="close-modal text-cream-500 hover:text-cream-100 p-1">✕</button>
+      </div>
+      <textarea id="order-export-text" rows="9" readonly class="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl p-3 text-xs font-mono text-cream-100 focus:outline-none"></textarea>
+      <div class="flex gap-2">
+        <button type="button" class="close-modal flex-1 py-2.5 rounded-xl bg-charcoal-700 text-xs font-semibold text-cream-300">Close</button>
+        <button id="btn-copy-order-text" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 text-xs font-bold text-white">Copy Order List</button>
+      </div>
+    </div>
+
+    <!-- Modal: Confirm Reset Counts -->
+    <div id="modal-confirm-reset" class="hidden w-full max-w-sm bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-bold text-cream-100">Reset All Inventory Counts?</h3>
+      <p class="text-xs text-cream-300 leading-relaxed">This sets all current item counts to <strong class="text-ember-400">0</strong> so you can start a fresh walk-in/dry-storage count. Par levels stay saved.</p>
+      <div class="flex gap-2">
+        <button type="button" class="close-modal flex-1 py-2.5 rounded-xl bg-charcoal-700 text-xs font-semibold text-cream-300">Cancel</button>
+        <button id="btn-execute-reset" type="button" class="flex-1 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-xs font-bold text-white">Reset to 0</button>
+      </div>
+    </div>
+
+    <!-- Modal: Android Install Guide -->
+    <div id="modal-install-guide" class="hidden w-full max-w-md bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-ember-500"></span>
+          <h3 class="text-base font-bold text-cream-100">Install on Android Home Screen</h3>
+        </div>
+        <button type="button" class="close-modal text-cream-500 hover:text-cream-100 p-1">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-cream-300 leading-relaxed">
+        <p>Run <strong class="text-cream-100">Mise &amp; Par</strong> as a standalone, full-screen app on your Android phone:</p>
+        <ol class="space-y-2.5 bg-charcoal-900/80 border border-charcoal-700 rounded-xl p-3.5 list-decimal list-inside">
+          <li>Open this page in <strong class="text-ember-400">Google Chrome</strong> on your Android device (host this single HTML file on GitHub Pages, Netlify Drop, or local web server).</li>
+          <li>Tap the <strong class="text-cream-100">three-dot menu (⋮)</strong> in the top-right corner of Chrome.</li>
+          <li>Tap <strong class="text-ember-400">"Add to Home screen"</strong> or <strong class="text-ember-400">"Install app"</strong>.</li>
+          <li>Confirm <strong class="text-cream-100">"Install"</strong> — the terracotta icon will appear on your home screen and launch without browser bars!</li>
+        </ol>
+        <p class="text-[11px] text-cream-500">All recipes, par levels, and counts save locally on your device automatically.</p>
+      </div>
+      <button type="button" class="close-modal w-full py-2.5 rounded-xl bg-terracotta-600 text-xs font-bold text-white">Got It</button>
+    </div>
+
+    <!-- Modal: Data Backup / Restore -->
+    <div id="modal-backup" class="hidden w-full max-w-md bg-charcoal-800 border border-charcoal-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-cream-100">Device Data &amp; Backup</h3>
+        <button type="button" class="close-modal text-cream-500 hover:text-cream-100 p-1">✕</button>
+      </div>
+      <p class="text-xs text-cream-300">Your recipes and inventory are saved automatically on this device. Copy a backup snapshot or restore defaults below.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-copy-backup" type="button" class="py-2.5 px-3 rounded-xl bg-charcoal-700 hover:bg-charcoal-600 text-xs font-semibold text-cream-100">Copy JSON Backup</button>
+        <button id="btn-restore-defaults" type="button" class="py-2.5 px-3 rounded-xl bg-charcoal-700 hover:bg-red-950/60 text-xs font-semibold text-red-300">Restore Starter Data</button>
+      </div>
+      <button type="button" class="close-modal w-full py-2.5 rounded-xl bg-terracotta-600 text-xs font-bold text-white">Done</button>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div class="px-4 py-2 rounded-full bg-charcoal-800 border border-terracotta-500/60 shadow-xl text-xs font-semibold text-cream-100 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-ember-500"></span>
+      <span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MISE & PAR — KITCHEN OPERATIONS PWA ENGINE
+     * 1. Smart Metric-to-Imperial Kitchen Fraction Snapper (prioritizing ¼, ½, whole)
+     * 2. LocalStorage State Persistence for Recipes & Inventory
+     * ============================================================================
+     */
+
+    const STORAGE_KEY = 'mise_and_par_v1';
+
+    // Default starter commercial prep recipes (Metric weights/volumes -> Snapped Imperial)
+    const DEFAULT_RECIPES = [
+      {
+        id: 'rec_adobo',
+        name: 'Adobo Marinade & Sauce',
+        baseYield: 4,
+        yieldUnit: 'qt',
+        ingredients: [
+          { id: 'i1', name: 'Guajillo Chile Puree', amount: 1200, unit: 'g', density: 'sauce', checked: false },
+          { id: 'i2', name: 'Apple Cider Vinegar', amount: 480, unit: 'ml', density: 'liquid', checked: false },
+          { id: 'i3', name: 'Neutral Oil (Canola)', amount: 360, unit: 'ml', density: 'liquid', checked: false },
+          { id: 'i4', name: 'Garlic Cloves, Peeled', amount: 225, unit: 'g', density: 'sauce', checked: false },
+          { id: 'i5', name: 'Kosher Salt', amount: 65, unit: 'g', density: 'sugar', checked: false },
+          { id: 'i6', name: 'Mexican Oregano, Dried', amount: 24, unit: 'g', density: 'spice', checked: false },
+          { id: 'i7', name: 'Ground Cumin', amount: 18, unit: 'g', density: 'spice', checked: false },
+          { id: 'i8', name: 'Unsalted Butter (Finish)', amount: 454, unit: 'g', density: 'fat', checked: false }
+        ]
+      },
+      {
+        id: 'rec_crema',
+        name: 'Cilantro Lime Crema',
+        baseYield: 2,
+        yieldUnit: 'qt',
+        ingredients: [
+          { id: 'c1', name: 'Mexican Crema / Sour Cream', amount: 1400, unit: 'g', density: 'sauce', checked: false },
+          { id: 'c2', name: 'Fresh Lime Juice', amount: 240, unit: 'ml', density: 'liquid', checked: false },
+          { id: 'c3', name: 'Fresh Cilantro Leaves', amount: 180, unit: 'g', density: 'spice', checked: false },
+          { id: 'c4', name: 'Olive Oil', amount: 120, unit: 'ml', density: 'liquid', checked: false },
+          { id: 'c5', name: 'Kosher Salt', amount: 28, unit: 'g', density: 'sugar', checked: false },
+          { id: 'c6', name: 'Granulated Sugar', amount: 15, unit: 'g', density: 'sugar', checked: false }
+        ]
+      }
+    ];
+
+    // Default starter kitchen inventory items
+    const DEFAULT_INVENTORY = [
+      { id: 'inv1', name: 'Chicken Breast, Boneless', category: 'Proteins', unit: 'cs', par: 6, current: 2 },
+      { id: 'inv2', name: 'Beef Chuck Roll', category: 'Proteins', unit: 'lbs', par: 40, current: 15 },
+      { id: 'inv3', name: 'Yellow Onions (50 lb)', category: 'Produce', unit: 'bags', par: 4, current: 1 },
+      { id: 'inv4', name: 'Fresh Cilantro (60 ct)', category: 'Produce', unit: 'cs', par: 3, current: 3 },
+      { id: 'inv5', name: 'Limes (200 ct)', category: 'Produce', unit: 'cs', par: 2, current: 0.5 },
+      { id: 'inv6', name: 'Unsalted Butter Solids', category: 'Dairy', unit: 'cs', par: 3, current: 1 },
+      { id: 'inv7', name: 'Heavy Whipping Cream', category: 'Dairy', unit: 'gal', par: 6, current: 4 },
+      { id: 'inv8', name: 'Kosher Salt (3 lb Box)', category: 'Spices/Oils', unit: 'cs', par: 2, current: 2 },
+      { id: 'inv9', name: 'Canola Frying Oil (35 lb)', category: 'Spices/Oils', unit: 'ea', par: 5, current: 2 },
+      { id: 'inv10', name: 'All-Purpose Flour (50 lb)', category: 'Dry Goods', unit: 'bags', par: 3, current: 3 },
+      { id: 'inv11', name: '32 oz Deli Containers + Lids', category: 'Packaging', unit: 'cs', par: 4, current: 1 }
+    ];
+
+    // App State
+    let state = {
+      activeTab: 'scaler',
+      recipes: [],
+      selectedRecipeId: '',
+      targetYieldAmount: 4,
+      targetYieldUnit: 'qt',
+      inventory: [],
+      invCategoryFilter: 'All',
+      invSearchQuery: '',
+      invNeedsOrderOnly: false
+    };
+
+    // Load from localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.recipes = Array.isArray(parsed.recipes) && parsed.recipes.length ? parsed.recipes : structuredClone(DEFAULT_RECIPES);
+          state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : structuredClone(DEFAULT_INVENTORY);
+          state.selectedRecipeId = parsed.selectedRecipeId || state.recipes[0].id;
+        } else {
+          state.recipes = structuredClone(DEFAULT_RECIPES);
+          state.inventory = structuredClone(DEFAULT_INVENTORY);
+          state.selectedRecipeId = state.recipes[0].id;
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        state.recipes = structuredClone(DEFAULT_RECIPES);
+        state.inventory = structuredClone(DEFAULT_INVENTORY);
+        state.selectedRecipeId = state.recipes[0].id;
+      }
+
+      const activeRec = getActiveRecipe();
+      if (activeRec) {
+        state.targetYieldAmount = activeRec.baseYield;
+        state.targetYieldUnit = activeRec.yieldUnit;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          recipes: state.recipes,
+          selectedRecipeId: state.selectedRecipeId,
+          inventory: state.inventory
+        }));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function getActiveRecipe() {
+      return state.recipes.find(r => r.id === state.selectedRecipeId) || state.recipes[0];
+    }
+
+    // ============================================================================
+    // SMART METRIC-TO-IMPERIAL & KITCHEN FRACTION SNAPPER ENGINE
+    // ============================================================================
+
+    // Grams per US Cup by ingredient density preset
+    const DENSITY_GRAMS_PER_CUP = {
+      liquid: 236.59,
+      sauce: 245.0,
+      flour: 125.0,
+      sugar: 200.0,
+      fat: 227.0,   // 1 cup butter = 227g (0.5 lb)
+      spice: 110.0
+    };
+
+    // Convert yield units into a common base for ratio scaling
+    const YIELD_UNIT_FACTORS = {
+      // Volume base: quarts
+      qt: { group: 'vol', factor: 1 },
+      gal: { group: 'vol', factor: 4 },
+      L: { group: 'vol', factor: 1.05669 },
+      // Weight base: pounds
+      lb: { group: 'wt', factor: 1 },
+      kg: { group: 'wt', factor: 2.20462 },
+      // Count base: portions
+      portions: { group: 'cnt', factor: 1 }
+    };
+
+    function calculateScaleFactor(baseAmt, baseUnit, targetAmt, targetUnit) {
+      if (!baseAmt || baseAmt <= 0 || !targetAmt || targetAmt <= 0) return 1;
+      const bInfo = YIELD_UNIT_FACTORS[baseUnit];
+      const tInfo = YIELD_UNIT_FACTORS[targetUnit];
+
+      if (bInfo && tInfo && bInfo.group === tInfo.group) {
+        const baseNormalized = baseAmt * bInfo.factor;
+        const targetNormalized = targetAmt * tInfo.factor;
+        return targetNormalized / baseNormalized;
+      }
+      // Fallback direct ratio if incompatible groups (e.g., qt to portions)
+      return targetAmt / baseAmt;
+    }
+
+    /**
+     * Format a decimal number prioritizing ¼, ½, and whole numbers.
+     * Falls back to ⅓ or ¾ only when needed for close precision.
+     */
+    function formatKitchenFraction(value, allowThirds = false) {
+      const whole = Math.floor(value);
+      const frac = value - whole;
+
+      // Primary kitchen increments: 0, 1/4, 1/2, 1
+      const candidates = [
+        { val: 0, label: '' },
+        { val: 0.25, label: '¼' },
+        { val: 0.5, label: '½' },
+        { val: 0.75, label: '¾' },
+        { val: 1, label: 'WHOLE_UP' }
+      ];
+
+      if (allowThirds) {
+        candidates.push({ val: 1 / 3, label: '⅓' });
+        candidates.push({ val: 2 / 3, label: '⅔' });
+      }
+
+      let best = candidates[0];
+      let minDiff = Infinity;
+      for (const c of candidates) {
+        // Slightly bias toward 0, 1/4, 1/2, and whole numbers over 3/4 or 1/3
+        const penalty = (c.label === '¾' || c.label === '⅓' || c.label === '⅔') ? 0.025 : 0;
+        const diff = Math.abs(frac - c.val) + penalty;
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = c;
+        }
+      }
+
+      if (best.label === 'WHOLE_UP') {
+        return `${whole + 1}`;
+      }
+      if (whole === 0 && best.label === '') {
+        return '¼';
+      }
+      if (whole === 0) {
+        return best.label;
+      }
+      return best.label ? `${whole} ${best.label}` : `${whole}`;
+    }
+
+    /**
+     * Converts any scaled ingredient amount + unit into:
+     * - snapped: Clean practical US kitchen measurement (¼, ½, whole cups/lbs/tbsp/tsp)
+     * - raw: Exact unrounded imperial & metric reference
+     */
+    function convertAndSnapIngredient(scaledAmount, unit, density) {
+      const gramsPerCup = DENSITY_GRAMS_PER_CUP[density] || 236.59;
+
+      // 1. Convert input into US Cups (or Pounds for fats/weights)
+      let totalCups = 0;
+      let totalLbs = 0;
+      let isFatOrWeight = (density === 'fat');
+
+      switch (unit) {
+        case 'g':
+          totalLbs = scaledAmount / 453.592;
+          totalCups = scaledAmount / gramsPerCup;
+          break;
+        case 'kg':
+          totalLbs = (scaledAmount * 1000) / 453.592;
+          totalCups = (scaledAmount * 1000) / gramsPerCup;
+          break;
+        case 'ml':
+          totalCups = scaledAmount / 236.588;
+          totalLbs = scaledAmount / 453.592;
+          break;
+        case 'L':
+          totalCups = (scaledAmount * 1000) / 236.588;
+          totalLbs = (scaledAmount * 1000) / 453.592;
+          break;
+        case 'oz':
+          totalLbs = scaledAmount / 16;
+          totalCups = (scaledAmount * 28.3495) / gramsPerCup;
+          break;
+        case 'lb':
+          isFatOrWeight = true;
+          totalLbs = scaledAmount;
+          totalCups = (scaledAmount * 453.592) / gramsPerCup;
+          break;
+        case 'cup':
+          totalCups = scaledAmount;
+          totalLbs = (scaledAmount * gramsPerCup) / 453.592;
+          break;
+        case 'tbsp':
+          totalCups = scaledAmount / 16;
+          totalLbs = (totalCups * gramsPerCup) / 453.592;
+          break;
+        case 'tsp':
+          totalCups = scaledAmount / 48;
+          totalLbs = (totalCups * gramsPerCup) / 453.592;
+          break;
+        default:
+          totalCups = scaledAmount;
+      }
+
+      // Raw reference string
+      const rawMetric = (unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'L')
+        ? `${Number(scaledAmount.toFixed(1))} ${unit}`
+        : `${Number(scaledAmount.toFixed(2))} ${unit}`;
+
+      // 2. If Butter/Fat and >= 0.20 lb, express cleanly in Pounds (¼ lb, ½ lb, 1 lb...)
+      if (isFatOrWeight && totalLbs >= 0.2) {
+        const snappedLbs = formatKitchenFraction(totalLbs, false);
+        const unitLabel = (snappedLbs === '1' || snappedLbs === '¼' || snappedLbs === '½' || snappedLbs === '¾') ? 'lb' : 'lbs';
+        return {
+          snapped: `${snappedLbs} ${unitLabel}`,
+          raw: `${rawMetric} (${totalLbs.toFixed(2)} lb)`
+        };
+      }
+
+      // 3. Large Volume: >= 16 cups (1 gallon) -> express in Gallons or Quarts
+      if (totalCups >= 16) {
+        const gallons = totalCups / 16;
+        const snappedGal = formatKitchenFraction(gallons, false);
+        return {
+          snapped: `${snappedGal} gal`,
+          raw: `${rawMetric} (${totalCups.toFixed(2)} cups)`
+        };
+      }
+
+      if (totalCups >= 4 && Math.abs((totalCups / 4) - Math.round(totalCups / 4 * 4) / 4) < 0.08) {
+        const quarts = totalCups / 4;
+        const snappedQt = formatKitchenFraction(quarts, false);
+        return {
+          snapped: `${snappedQt} qt`,
+          raw: `${rawMetric} (${totalCups.toFixed(2)} cups)`
+        };
+      }
+
+      // 4. Standard Cup Range: >= 0.22 cups -> Snap to ¼, ½, ¾, or whole cups
+      if (totalCups >= 0.22) {
+        const snappedCups = formatKitchenFraction(totalCups, false);
+        const cupWord = (snappedCups === '1' || snappedCups === '¼' || snappedCups === '½' || snappedCups === '¾') ? 'cup' : 'cups';
+        return {
+          snapped: `${snappedCups} ${cupWord}`,
+          raw: `${rawMetric} (${totalCups.toFixed(2)} cups)`
+        };
+      }
+
+      // 5. Smaller than ¼ cup -> Step down to Tablespoons (1 cup = 16 tbsp)
+      const totalTbsp = totalCups * 16;
+      if (totalTbsp >= 0.85) {
+        // Snap tbsp to whole or ½ tbsp
+        const roundedTbsp = Math.round(totalTbsp * 2) / 2;
+        const wholeT = Math.floor(roundedTbsp);
+        const halfT = (roundedTbsp - wholeT) >= 0.5;
+        let tbspStr = '';
+        if (wholeT === 0 && halfT) tbspStr = '½';
+        else if (halfT) tbspStr = `${wholeT} ½`;
+        else tbspStr = `${Math.max(1, wholeT)}`;
+
+        return {
+          snapped: `${tbspStr} tbsp`,
+          raw: `${rawMetric} (${totalTbsp.toFixed(2)} tbsp)`
+        };
+      }
+
+      // 6. Smallest measurements -> Teaspoons (1 tbsp = 3 tsp)
+      const totalTsp = totalTbsp * 3;
+      if (totalTsp < 0.2) {
+        return {
+          snapped: 'Pinch (⅛ tsp)',
+          raw: `${rawMetric} (${totalTsp.toFixed(2)} tsp)`
+        };
+      }
+      const snappedTsp = formatKitchenFraction(totalTsp, false);
+      return {
+        snapped: `${snappedTsp} tsp`,
+        raw: `${rawMetric} (${totalTsp.toFixed(2)} tsp)`
+      };
+    }
+
+    // ============================================================================
+    // UI RENDERING: BATCH RECIPE SCALER
+    // ============================================================================
+
+    function renderRecipeSelector() {
+      const select = document.getElementById('recipe-select');
+      select.innerHTML = '';
+      state.recipes.forEach(rec => {
+        const opt = document.createElement('option');
+        opt.value = rec.id;
+        opt.textContent = `${rec.name} (Base: ${rec.baseYield} ${rec.yieldUnit})`;
+        if (rec.id === state.selectedRecipeId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderScaler() {
+      const recipe = getActiveRecipe();
+      if (!recipe) return;
+
+      renderRecipeSelector();
+
+      const baseAmtInput = document.getElementById('base-yield-amt');
+      const baseUnitSelect = document.getElementById('base-yield-unit');
+      const targetAmtInput = document.getElementById('target-yield-amt');
+      const targetUnitSelect = document.getElementById('target-yield-unit');
+
+      if (document.activeElement !== baseAmtInput) baseAmtInput.value = recipe.baseYield;
+      baseUnitSelect.value = recipe.yieldUnit;
+      if (document.activeElement !== targetAmtInput) targetAmtInput.value = state.targetYieldAmount;
+      targetUnitSelect.value = state.targetYieldUnit;
+
+      const scaleFactor = calculateScaleFactor(
+        recipe.baseYield,
+        recipe.yieldUnit,
+        state.targetYieldAmount,
+        state.targetYieldUnit
+      );
+
+      document.getElementById('scale-factor-badge').textContent = `${scaleFactor.toFixed(2)}× Batch`;
+
+      // Highlight active multiplier chip if matching
+      document.querySelectorAll('.mult-chip').forEach(chip => {
+        const m = parseFloat(chip.dataset.mult);
+        const isMatch = Math.abs(scaleFactor - m) < 0.01 && recipe.yieldUnit === state.targetYieldUnit;
+        chip.className = isMatch
+          ? 'mult-chip px-3 py-1.5 rounded-xl bg-terracotta-600 text-xs font-bold text-white shadow transition shrink-0'
+          : 'mult-chip px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-terracotta-600/60 active:scale-95 text-xs font-semibold text-cream-100 transition shrink-0';
+      });
+
+      const listEl = document.getElementById('scaled-ingredients-list');
+      listEl.innerHTML = '';
+
+      if (!recipe.ingredients.length) {
+        listEl.innerHTML = `<p class="py-6 text-center text-xs text-cream-500">No ingredients yet. Add one below!</p>`;
+        return;
+      }
+
+      recipe.ingredients.forEach(ing => {
+        const scaledRawAmt = ing.amount * scaleFactor;
+        const converted = convertAndSnapIngredient(scaledRawAmt, ing.unit, ing.density);
+
+        const row = document.createElement('div');
+        row.className = `py-3 flex items-center justify-between gap-3 transition ${ing.checked ? 'opacity-45' : ''}`;
+
+        row.innerHTML = `
+          <button type="button" data-toggle-ing="${ing.id}" class="flex items-center gap-3 flex-1 text-left min-w-0">
+            <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+              ing.checked
+                ? 'bg-terracotta-600 border-terracotta-600 text-white'
+                : 'border-charcoal-600 bg-charcoal-900/60'
+            }">
+              ${ing.checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-cream-100 truncate ${ing.checked ? 'line-through text-cream-500' : ''}">${escapeHTML(ing.name)}</p>
+              <p class="text-[11px] text-cream-500 truncate">Exact: ${escapeHTML(converted.raw)}</p>
+            </div>
+          </button>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-3 py-1 rounded-xl bg-terracotta-600/20 border border-terracotta-500/40 text-sm font-extrabold text-ember-400 tracking-tight">
+              ${escapeHTML(converted.snapped)}
+            </span>
+            <button type="button" data-del-ing="${ing.id}" class="p-1.5 rounded-lg text-cream-500 hover:text-red-400 hover:bg-charcoal-700 transition" title="Remove ingredient">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `;
+
+        listEl.appendChild(row);
+      });
+    }
+
+    // ============================================================================
+    // UI RENDERING: INVENTORY & ORDER TRACKER
+    // ============================================================================
+
+    function renderInventory() {
+      const belowParItems = state.inventory.filter(item => item.current < item.par);
+      document.getElementById('inv-below-par-count').textContent = `${belowParItems.length} item${belowParItems.length === 1 ? '' : 's'}`;
+      document.getElementById('inv-total-count').textContent = state.inventory.length;
+
+      // Update bottom nav dot indicator
+      const navDot = document.getElementById('nav-order-badge');
+      if (belowParItems.length > 0) navDot.classList.remove('hidden');
+      else navDot.classList.add('hidden');
+
+      // Build dynamic category pills
+      const baseCategories = ['All', 'Produce', 'Proteins', 'Dairy', 'Dry Goods', 'Spices/Oils', 'Packaging'];
+      const customCategories = [...new Set(state.inventory.map(i => i.category))].filter(c => !baseCategories.includes(c));
+      const allCategories = [...baseCategories, ...customCategories];
+
+      const pillsContainer = document.getElementById('inv-category-pills');
+      pillsContainer.innerHTML = '';
+      allCategories.forEach(cat => {
+        const active = state.invCategoryFilter === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl bg-terracotta-600 text-xs font-bold text-white shrink-0 transition'
+          : 'px-3 py-1.5 rounded-xl bg-charcoal-700 hover:bg-charcoal-600 text-xs font-medium text-cream-300 shrink-0 transition';
+        btn.addEventListener('click', () => {
+          state.invCategoryFilter = cat;
+          renderInventory();
+        });
+        pillsContainer.appendChild(btn);
+      });
+
+      // Filter items
+      const query = state.invSearchQuery.trim().toLowerCase();
+      const filtered = state.inventory.filter(item => {
+        const matchesCat = state.invCategoryFilter === 'All' || item.category === state.invCategoryFilter;
+        const matchesSearch = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        const matchesOrderToggle = !state.invNeedsOrderOnly || (item.current < item.par);
+        return matchesCat && matchesSearch && matchesOrderToggle;
+      });
+
+      const listEl = document.getElementById('inventory-list');
+      listEl.innerHTML = '';
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-8 text-center space-y-1">
+            <p class="text-sm font-semibold text-cream-300">No matching inventory items</p>
+            <p class="text-xs text-cream-500">${state.invNeedsOrderOnly ? 'Everything in this view is stocked at or above Par!' : 'Try clearing your search or adding a new item.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const orderQty = Math.max(0, Number((item.par - item.current).toFixed(2)));
+        const needsOrder = orderQty > 0;
+
+        const card = document.createElement('div');
+        card.className = `bg-charcoal-800 border rounded-2xl p-3.5 shadow-md transition ${
+          needsOrder ? 'border-terracotta-600/60' : 'border-charcoal-700'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-charcoal-700 text-[10px] font-semibold uppercase tracking-wider text-cream-300">
+                  ${escapeHTML(item.category)}
+                </span>
+                <span class="text-xs font-medium text-cream-500">Par: <strong class="text-cream-300">${item.par} ${escapeHTML(item.unit)}</strong></span>
+              </div>
+              <h3 class="text-sm font-bold text-cream-100 mt-1 truncate">${escapeHTML(item.name)}</h3>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${
+                needsOrder
+                  ? `<span class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-terracotta-600 to-ember-500 text-xs font-extrabold text-white shadow-sm">
+                      Order ${orderQty} ${escapeHTML(item.unit)}
+                    </span>`
+                  : `<span class="px-2.5 py-1 rounded-xl bg-charcoal-700 text-xs font-semibold text-cream-500">
+                      Stocked
+                    </span>`
+              }
+              <button type="button" data-edit-inv="${item.id}" class="p-1.5 rounded-lg bg-charcoal-700/70 hover:bg-charcoal-600 text-cream-300 transition" title="Edit Item">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thumb-Friendly Count Stepper Bar -->
+          <div class="flex items-center justify-between bg-charcoal-900/80 border border-charcoal-700 rounded-xl p-1.5">
+            <span class="text-xs font-medium text-cream-500 pl-2">On Hand (${escapeHTML(item.unit)})</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-step-inv="${item.id}" data-delta="-1" class="w-10 h-10 rounded-xl bg-charcoal-700 hover:bg-charcoal-600 active:scale-95 text-lg font-bold text-cream-100 flex items-center justify-center transition">
+                −
+              </button>
+              <input type="number" step="any" min="0" data-input-inv="${item.id}" value="${item.current}" class="w-16 h-10 bg-charcoal-800 border border-charcoal-600 focus:border-ember-500 focus:outline-none rounded-xl text-center text-sm font-extrabold text-cream-100" />
+              <button type="button" data-step-inv="${item.id}" data-delta="1" class="w-10 h-10 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 active:scale-95 text-lg font-bold text-white flex items-center justify-center transition">
+                +
+              </button>
+            </div>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    // ============================================================================
+    // UTILITIES & CLIPBOARD / TOAST HELPERS
+    // ============================================================================
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text, successMessage = 'Copied to clipboard!') {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (err) {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // ============================================================================
+    // MODALS & NAVIGATION CONTROLLERS
+    // ============================================================================
+
+    function openModal(modalId) {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.querySelectorAll(':scope > div').forEach(div => div.classList.add('hidden'));
+      document.getElementById(modalId).classList.remove('hidden');
+    }
+
+    function closeAllModals() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const scalerView = document.getElementById('view-scaler');
+      const invView = document.getElementById('view-inventory');
+      const navScaler = document.getElementById('nav-scaler');
+      const navInv = document.getElementById('nav-inventory');
+      const subtitle = document.getElementById('header-subtitle');
+
+      if (tab === 'scaler') {
+        scalerView.classList.remove('hidden');
+        invView.classList.add('hidden');
+        navScaler.className = 'flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl bg-terracotta-600/20 border border-terracotta-500/40 text-ember-400 transition';
+        navInv.className = 'relative flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl border border-transparent text-cream-500 hover:text-cream-300 transition';
+        subtitle.textContent = 'Batch Recipe Scaler';
+        renderScaler();
+      } else {
+        scalerView.classList.add('hidden');
+        invView.classList.remove('hidden');
+        navInv.className = 'relative flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl bg-terracotta-600/20 border border-terracotta-500/40 text-ember-400 transition';
+        navScaler.className = 'flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl border border-transparent text-cream-500 hover:text-cream-300 transition';
+        subtitle.textContent = 'Inventory & Order Tracker';
+        renderInventory();
+      }
+    }
+
+    // ============================================================================
+    // EVENT LISTENERS
+    // ============================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderScaler();
+      renderInventory();
+
+      // Bottom Navigation
+      document.getElementById('nav-scaler').addEventListener('click', () => switchTab('scaler'));
+      document.getElementById('nav-inventory').addEventListener('click', () => switchTab('inventory'));
+
+      // Header Modals
+      document.getElementById('btn-install-guide').addEventListener('click', () => openModal('modal-install-guide'));
+      document.getElementById('btn-backup-modal').addEventListener('click', () => openModal('modal-backup'));
+
+      // Close Modals
+      document.querySelectorAll('.close-modal').forEach(btn => btn.addEventListener('click', closeAllModals));
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeAllModals();
+      });
+
+      // --- SCALER EVENTS ---
+      document.getElementById('recipe-select').addEventListener('change', (e) => {
+        state.selectedRecipeId = e.target.value;
+        const rec = getActiveRecipe();
+        if (rec) {
+          state.targetYieldAmount = rec.baseYield;
+          state.targetYieldUnit = rec.yieldUnit;
+        }
+        saveState();
+        renderScaler();
+      });
+
+      document.getElementById('base-yield-amt').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        const rec = getActiveRecipe();
+        if (rec && val > 0) {
+          rec.baseYield = val;
+          saveState();
+          renderScaler();
+        }
+      });
+
+      document.getElementById('base-yield-unit').addEventListener('change', (e) => {
+        const rec = getActiveRecipe();
+        if (rec) {
+          rec.yieldUnit = e.target.value;
+          saveState();
+          renderScaler();
+        }
+      });
+
+      document.getElementById('target-yield-amt').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (val > 0) {
+          state.targetYieldAmount = val;
+          renderScaler();
+        }
+      });
+
+      document.getElementById('target-yield-unit').addEventListener('change', (e) => {
+        state.targetYieldUnit = e.target.value;
+        renderScaler();
+      });
+
+      // Quick Multiplier Chips
+      document.querySelectorAll('.mult-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const mult = parseFloat(chip.dataset.mult);
+          const rec = getActiveRecipe();
+          if (rec) {
+            state.targetYieldUnit = rec.yieldUnit;
+            state.targetYieldAmount = Number((rec.baseYield * mult).toFixed(2));
+            renderScaler();
+          }
+        });
+      });
+
+      // Toggle Ingredient Check & Delete Ingredient
+      document.getElementById('scaled-ingredients-list').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-ing]');
+        const delBtn = e.target.closest('[data-del-ing]');
+        const rec = getActiveRecipe();
+        if (!rec) return;
+
+        if (toggleBtn) {
+          const ingId = toggleBtn.dataset.toggleIng;
+          const ing = rec.ingredients.find(i => i.id === ingId);
+          if (ing) {
+            ing.checked = !ing.checked;
+            saveState();
+            renderScaler();
+          }
+        } else if (delBtn) {
+          const ingId = delBtn.dataset.delIng;
+          rec.ingredients = rec.ingredients.filter(i => i.id !== ingId);
+          saveState();
+          renderScaler();
+          showToast('Ingredient removed');
+        }
+      });
+
+      // Add Ingredient
+      document.getElementById('add-ingredient-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rec = getActiveRecipe();
+        if (!rec) return;
+
+        const name = document.getElementById('ing-name').value.trim();
+        const amount = parseFloat(document.getElementById('ing-amount').value);
+        const unit = document.getElementById('ing-unit').value;
+        const density = document.getElementById('ing-density').value;
+
+        if (!name || !(amount > 0)) return;
+
+        rec.ingredients.push({
+          id: 'ing_' + Date.now(),
+          name,
+          amount,
+          unit,
+          density,
+          checked: false
+        });
+
+        document.getElementById('ing-name').value = '';
+        document.getElementById('ing-amount').value = '';
+        saveState();
+        renderScaler();
+        showToast(`Added ${name}`);
+      });
+
+      // New Recipe Modal
+      document.getElementById('btn-new-recipe').addEventListener('click', () => {
+        document.getElementById('new-recipe-name').value = '';
+        openModal('modal-new-recipe');
+      });
+
+      document.getElementById('form-new-recipe').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-recipe-name').value.trim();
+        const baseYield = parseFloat(document.getElementById('new-recipe-yield').value) || 1;
+        const yieldUnit = document.getElementById('new-recipe-unit').value;
+        if (!name) return;
+
+        const newRec = {
+          id: 'rec_' + Date.now(),
+          name,
+          baseYield,
+          yieldUnit,
+          ingredients: []
+        };
+        state.recipes.push(newRec);
+        state.selectedRecipeId = newRec.id;
+        state.targetYieldAmount = baseYield;
+        state.targetYieldUnit = yieldUnit;
+        saveState();
+        closeAllModals();
+        renderScaler();
+        showToast('New recipe created');
+      });
+
+      // Delete Active Recipe
+      document.getElementById('btn-delete-recipe').addEventListener('click', () => {
+        if (state.recipes.length <= 1) {
+          showToast('Keep at least 1 recipe in library');
+          return;
+        }
+        state.recipes = state.recipes.filter(r => r.id !== state.selectedRecipeId);
+        state.selectedRecipeId = state.recipes[0].id;
+        state.targetYieldAmount = state.recipes[0].baseYield;
+        state.targetYieldUnit = state.recipes[0].yieldUnit;
+        saveState();
+        renderScaler();
+        showToast('Recipe deleted');
+      });
+
+      // Copy Scaled Recipe to Clipboard
+      document.getElementById('btn-copy-recipe').addEventListener('click', () => {
+        const rec = getActiveRecipe();
+        if (!rec) return;
+        const scaleFactor = calculateScaleFactor(rec.baseYield, rec.yieldUnit, state.targetYieldAmount, state.targetYieldUnit);
+        const lines = [
+          `${rec.name.toUpperCase()} — PREP SHEET`,
+          `Target Yield: ${state.targetYieldAmount} ${state.targetYieldUnit} (${scaleFactor.toFixed(2)}x batch)`,
+          `----------------------------------------`
+        ];
+        rec.ingredients.forEach(ing => {
+          const conv = convertAndSnapIngredient(ing.amount * scaleFactor, ing.unit, ing.density);
+          lines.push(`• ${conv.snapped} — ${ing.name} (${conv.raw})`);
+        });
+        copyTextToClipboard(lines.join('\n'), 'Scaled prep sheet copied!');
+      });
+
+      // --- INVENTORY EVENTS ---
+      document.getElementById('inv-search').addEventListener('input', (e) => {
+        state.invSearchQuery = e.target.value;
+        renderInventory();
+      });
+
+      document.getElementById('toggle-all-items').addEventListener('click', () => {
+        state.invNeedsOrderOnly = false;
+        document.getElementById('toggle-all-items').className = 'px-3 py-1.5 rounded-lg bg-terracotta-600 text-xs font-semibold text-white transition';
+        document.getElementById('toggle-needs-order').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cream-500 hover:text-cream-100 transition';
+        renderInventory();
+      });
+
+      document.getElementById('toggle-needs-order').addEventListener('click', () => {
+        state.invNeedsOrderOnly = true;
+        document.getElementById('toggle-needs-order').className = 'px-3 py-1.5 rounded-lg bg-terracotta-600 text-xs font-semibold text-white transition';
+        document.getElementById('toggle-all-items').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cream-500 hover:text-cream-100 transition';
+        renderInventory();
+      });
+
+      // Inventory Stepper Buttons, Direct Count Edit & Edit Item Modal
+      document.getElementById('inventory-list').addEventListener('click', (e) => {
+        const stepBtn = e.target.closest('[data-step-inv]');
+        const editBtn = e.target.closest('[data-edit-inv]');
+
+        if (stepBtn) {
+          const id = stepBtn.dataset.stepInv;
+          const delta = parseFloat(stepBtn.dataset.delta);
+          const item = state.inventory.find(i => i.id === id);
+          if (item) {
+            item.current = Math.max(0, Number((item.current + delta).toFixed(2)));
+            saveState();
+            renderInventory();
+          }
+        } else if (editBtn) {
+          const id = editBtn.dataset.editInv;
+          const item = state.inventory.find(i => i.id === id);
+          if (item) {
+            document.getElementById('modal-inv-title').textContent = 'Edit Inventory Item';
+            document.getElementById('edit-inv-id').value = item.id;
+            document.getElementById('inv-item-name').value = item.name;
+            document.getElementById('inv-item-category').value = item.category;
+            document.getElementById('inv-item-unit').value = item.unit;
+            document.getElementById('inv-item-par').value = item.par;
+            document.getElementById('inv-item-current').value = item.current;
+            document.getElementById('btn-delete-inv-item').classList.remove('hidden');
+            openModal('modal-inv-item');
+          }
+        }
+      });
+
+      document.getElementById('inventory-list').addEventListener('change', (e) => {
+        const inputEl = e.target.closest('[data-input-inv]');
+        if (inputEl) {
+          const id = inputEl.dataset.inputInv;
+          const val = Math.max(0, parseFloat(inputEl.value) || 0);
+          const item = state.inventory.find(i => i.id === id);
+          if (item) {
+            item.current = val;
+            saveState();
+            renderInventory();
+          }
+        }
+      });
+
+      // Open Add Inventory Item Modal
+      document.getElementById('btn-add-inv-item').addEventListener('click', () => {
+        document.getElementById('modal-inv-title').textContent = 'Add Inventory Item';
+        document.getElementById('edit-inv-id').value = '';
+        document.getElementById('inv-item-name').value = '';
+        document.getElementById('inv-item-category').value = state.invCategoryFilter !== 'All' ? state.invCategoryFilter : 'Produce';
+        document.getElementById('inv-item-unit').value = 'cs';
+        document.getElementById('inv-item-par').value = '4';
+        document.getElementById('inv-item-current').value = '0';
+        document.getElementById('btn-delete-inv-item').classList.add('hidden');
+        openModal('modal-inv-item');
+      });
+
+      // Save Add/Edit Inventory Item
+      document.getElementById('form-inv-item').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-inv-id').value;
+        const name = document.getElementById('inv-item-name').value.trim();
+        const category = document.getElementById('inv-item-category').value.trim() || 'General';
+        const unit = document.getElementById('inv-item-unit').value.trim() || 'ea';
+        const par = Math.max(0, parseFloat(document.getElementById('inv-item-par').value) || 0);
+        const current = Math.max(0, parseFloat(document.getElementById('inv-item-current').value) || 0);
+
+        if (!name) return;
+
+        if (editId) {
+          const item = state.inventory.find(i => i.id === editId);
+          if (item) {
+            item.name = name;
+            item.category = category;
+            item.unit = unit;
+            item.par = par;
+            item.current = current;
+          }
+          showToast('Item updated');
+        } else {
+          state.inventory.unshift({
+            id: 'inv_' + Date.now(),
+            name,
+            category,
+            unit,
+            par,
+            current
+          });
+          showToast('Item added to inventory');
+        }
+
+        saveState();
+        closeAllModals();
+        renderInventory();
+      });
+
+      // Delete Inventory Item
+      document.getElementById('btn-delete-inv-item').addEventListener('click', () => {
+        const editId = document.getElementById('edit-inv-id').value;
+        if (!editId) return;
+        state.inventory = state.inventory.filter(i => i.id !== editId);
+        saveState();
+        closeAllModals();
+        renderInventory();
+        showToast('Item deleted');
+      });
+
+      // Export Order List Modal
+      document.getElementById('btn-export-order').addEventListener('click', () => {
+        const needed = state.inventory.filter(i => i.current < i.par);
+        const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        let text = `KITCHEN VENDOR ORDER — ${today}\n========================================\n`;
+
+        if (!needed.length) {
+          text += `All inventory items are currently at or above Par Level!`;
+        } else {
+          // Group by category for clean ordering
+          const grouped = {};
+          needed.forEach(item => {
+            if (!grouped[item.category]) grouped[item.category] = [];
+            grouped[item.category].push(item);
+          });
+
+          Object.keys(grouped).forEach(cat => {
+            text += `\n[${cat.toUpperCase()}]\n`;
+            grouped[cat].forEach(item => {
+              const orderQty = Number((item.par - item.current).toFixed(2));
+              text += `• ${item.name} — ${orderQty} ${item.unit} (On hand: ${item.current} / Par: ${item.par})\n`;
+            });
+          });
+        }
+
+        document.getElementById('order-export-text').value = text.trim();
+        openModal('modal-export-order');
+      });
+
+      document.getElementById('btn-copy-order-text').addEventListener('click', () => {
+        const txt = document.getElementById('order-export-text').value;
+        copyTextToClipboard(txt, 'Order list copied!');
+      });
+
+      // Reset Counts Modal
+      document.getElementById('btn-reset-counts').addEventListener('click', () => openModal('modal-confirm-reset'));
+      document.getElementById('btn-execute-reset').addEventListener('click', () => {
+        state.inventory.forEach(item => { item.current = 0; });
+        saveState();
+        closeAllModals();
+        renderInventory();
+        showToast('All counts reset to 0');
+      });
+
+      // Backup / Restore Actions
+      document.getElementById('btn-copy-backup').addEventListener('click', () => {
+        const payload = JSON.stringify({ recipes: state.recipes, inventory: state.inventory }, null, 2);
+        copyTextToClipboard(payload, 'JSON backup copied!');
+      });
+
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        state.recipes = structuredClone(DEFAULT_RECIPES);
+        state.inventory = structuredClone(DEFAULT_INVENTORY);
+        state.selectedRecipeId = state.recipes[0].id;
+        state.targetYieldAmount = state.recipes[0].baseYield;
+        state.targetYieldUnit = state.recipes[0].yieldUnit;
+        saveState();
+        closeAllModals();
+        renderScaler();
+        renderInventory();
+        showToast('Starter data restored');
+      });
+    });
+  </script>
+</body>
+</html>
